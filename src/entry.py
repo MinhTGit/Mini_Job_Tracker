@@ -1,8 +1,5 @@
-import json
-
 import asgi
 from fastapi import FastAPI, HTTPException, Request
-from js import JSON
 from pydantic import BaseModel, Field
 from workers import WorkerEntrypoint
 
@@ -33,10 +30,6 @@ class Default(WorkerEntrypoint):
         return await asgi.fetch(app, request, self.env)
 
 
-def d1_to_python(value):
-    return json.loads(JSON.stringify(value))
-
-
 def get_db(request: Request):
     return request.scope["env"].DB
 
@@ -49,6 +42,7 @@ async def health():
 @app.get("/api/jobs")
 async def get_jobs(request: Request):
     db = get_db(request)
+
     result = await db.prepare(
         """
         SELECT id, company, position, status, date_applied, notes, created_at
@@ -56,7 +50,8 @@ async def get_jobs(request: Request):
         ORDER BY id DESC
         """
     ).run()
-    return {"jobs": d1_to_python(result.results)}
+
+    return {"jobs": result.results.to_py()}
 
 
 @app.post("/api/jobs", status_code=201)
@@ -68,22 +63,34 @@ async def create_job(job: JobCreate, request: Request):
     notes = job.notes.strip()
 
     if not company or not position:
-        raise HTTPException(status_code=400, detail="Company and position are required.")
+        raise HTTPException(
+            status_code=400,
+            detail="Company and position are required."
+        )
 
     if status not in VALID_STATUSES:
-        raise HTTPException(status_code=400, detail="Invalid job status.")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid job status."
+        )
 
     db = get_db(request)
+
     result = await db.prepare(
         """
         INSERT INTO jobs (company, position, status, date_applied, notes)
         VALUES (?1, ?2, ?3, ?4, ?5)
         """
     ).bind(
-        company, position, status, date_applied, notes
+        company,
+        position,
+        status,
+        date_applied,
+        notes
     ).run()
 
-    meta = d1_to_python(result.meta)
+    meta = result.meta.to_py()
+
     return {
         "message": "Job application added.",
         "id": meta.get("last_row_id"),
@@ -91,20 +98,32 @@ async def create_job(job: JobCreate, request: Request):
 
 
 @app.patch("/api/jobs/{job_id}/status")
-async def update_job_status(job_id: int, update: JobStatusUpdate, request: Request):
+async def update_job_status(
+    job_id: int,
+    update: JobStatusUpdate,
+    request: Request
+):
     status = update.status.strip()
 
     if status not in VALID_STATUSES:
-        raise HTTPException(status_code=400, detail="Invalid job status.")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid job status."
+        )
 
     db = get_db(request)
+
     result = await db.prepare(
         "UPDATE jobs SET status = ?1 WHERE id = ?2"
     ).bind(status, job_id).run()
 
-    meta = d1_to_python(result.meta)
+    meta = result.meta.to_py()
+
     if meta.get("changes", 0) == 0:
-        raise HTTPException(status_code=404, detail="Job application not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Job application not found."
+        )
 
     return {"message": "Status updated."}
 
@@ -112,12 +131,17 @@ async def update_job_status(job_id: int, update: JobStatusUpdate, request: Reque
 @app.delete("/api/jobs/{job_id}")
 async def delete_job(job_id: int, request: Request):
     db = get_db(request)
+
     result = await db.prepare(
         "DELETE FROM jobs WHERE id = ?1"
     ).bind(job_id).run()
 
-    meta = d1_to_python(result.meta)
+    meta = result.meta.to_py()
+
     if meta.get("changes", 0) == 0:
-        raise HTTPException(status_code=404, detail="Job application not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Job application not found."
+        )
 
     return {"message": "Job application deleted."}
