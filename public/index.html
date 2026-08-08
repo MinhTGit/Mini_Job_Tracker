@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Cloudflare + Python</p>
+        <h1>Job Application Tracker</h1>
+        <p class="subtitle">Track applications, interviews, offers, and rejections.</p>
+      </div>
+    </header>
+
+    <section class="stats">
+      <article class="stat-card"><span>Total</span><strong id="total-count">0</strong></article>
+      <article class="stat-card"><span>Applied</span><strong id="applied-count">0</strong></article>
+      <article class="stat-card"><span>Interviews</span><strong id="interview-count">0</strong></article>
+      <article class="stat-card"><span>Offers</span><strong id="offer-count">0</strong></article>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>Add Application</h2>
+        <p>Save a new job application to Cloudflare D1.</p>
+      </div>
+
+      <form id="job-form" class="job-form">
+        <label>Company
+          <input id="company" type="text" placeholder="Example: IBM" maxlength="120" required>
+        </label>
+
+        <label>Position
+          <input id="position" type="text" placeholder="Example: Data Analyst" maxlength="160" required>
+        </label>
+
+        <label>Status
+          <select id="status">
+            <option>Applied</option>
+            <option>Interview</option>
+            <option>Offer</option>
+            <option>Rejected</option>
+          </select>
+        </label>
+
+        <label>Date Applied
+          <input id="date_applied" type="date">
+        </label>
+
+        <label class="full-width">Notes
+          <textarea id="notes" rows="3" placeholder="Recruiter, salary, follow-up date, etc."></textarea>
+        </label>
+
+        <div class="full-width form-actions">
+          <button type="submit">Add Job</button>
+          <span id="form-message" class="message" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-heading applications-heading">
+        <div>
+          <h2>Applications</h2>
+          <p>Your data is loaded from Cloudflare D1.</p>
+        </div>
+        <label class="filter-label">Filter
+          <select id="status-filter">
+            <option value="All">All statuses</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="loading-message" class="empty-state">Loading applications…</div>
+
+      <div id="table-wrapper" class="table-wrapper" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Position</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-body"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-message" class="empty-state" hidden>
+        No applications yet. Add your first application above.
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

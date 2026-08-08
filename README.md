@@ -1,47 +1,105 @@
-# Flask Job Tracker
+# Free Cloudflare Python Job Tracker
 
-A simple Flask + SQLite web application for tracking job applications.
+This version replaces Flask + local SQLite with:
 
-## Features
+- Cloudflare Python Workers
+- FastAPI
+- Cloudflare D1
+- Cloudflare Static Assets
 
-- Add job applications
-- Track company, position, date, status, and notes
-- Update application status
-- Delete applications
-- SQLite database
+## Project structure
 
-## Run locally
-
-### 1. Create a virtual environment
-
-Windows:
-
-```bash
-python -m venv venv
-venv\Scripts\activate
+```text
+src/
+  entry.py
+public/
+  index.html
+  style.css
+  app.js
+schema.sql
+pyproject.toml
+wrangler.jsonc
+.gitignore
+README.md
 ```
 
-macOS/Linux:
+## 1. Check prerequisites
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
+```powershell
+node --version
+npm --version
+uv --version
+git --version
 ```
 
-### 2. Install dependencies
+## 2. Log in to Cloudflare
 
-```bash
-pip install -r requirements.txt
+```powershell
+npx wrangler login
 ```
 
-### 3. Start the application
+## 3. Create D1
 
-```bash
-python app.py
+```powershell
+npx wrangler d1 create job-tracker-db
 ```
 
-Open:
+Copy the database ID printed by Cloudflare.
 
-http://127.0.0.1:5000
+Then open `wrangler.jsonc` and replace:
 
-The SQLite database (`jobs.db`) is created automatically when the app starts.
+```text
+PASTE_YOUR_DATABASE_ID_HERE
+```
+
+with the real database ID.
+
+## 4. Create the table
+
+```powershell
+npx wrangler d1 execute job-tracker-db --remote --file=./schema.sql
+```
+
+## 5. Install/sync the Python Worker environment
+
+```powershell
+uv sync
+```
+
+## 6. Test locally in the Workers runtime
+
+```powershell
+uv run pywrangler dev
+```
+
+## 7. Deploy
+
+```powershell
+uv run pywrangler deploy
+```
+
+Cloudflare will print a public `workers.dev` URL.
+
+## 8. Push the converted project to GitHub
+
+```powershell
+git add .
+git commit -m "Convert job tracker to Cloudflare Workers"
+git push
+```
+
+## API
+
+```text
+GET    /api/health
+GET    /api/jobs
+POST   /api/jobs
+PATCH  /api/jobs/{id}/status
+DELETE /api/jobs/{id}
+```
+
+FastAPI docs:
+
+```text
+/api/docs
+```

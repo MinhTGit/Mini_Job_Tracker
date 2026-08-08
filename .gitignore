@@ -1,6 +1,10 @@
-__pycache__/
-*.pyc
 .venv/
 venv/
-jobs.db
+__pycache__/
+*.pyc
 .env
+.dev.vars
+.wrangler/
+python_modules/
+node_modules/
+jobs.db
