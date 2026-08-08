@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Job Application Tracker</h1>
+            <p>Keep track of your applications, interviews, and offers.</p>
+        </header>
+
+        <section class="card">
+            <h2>Add Application</h2>
+
+            <form action="{{ url_for('add_job') }}" method="POST" class="job-form">
+                <label>
+                    Company
+                    <input type="text" name="company" placeholder="Example: IBM" required>
+                </label>
+
+                <label>
+                    Position
+                    <input type="text" name="position" placeholder="Example: Data Analyst" required>
+                </label>
+
+                <label>
+                    Status
+                    <select name="status">
+                        <option>Applied</option>
+                        <option>Interview</option>
+                        <option>Offer</option>
+                        <option>Rejected</option>
+                    </select>
+                </label>
+
+                <label>
+                    Date Applied
+                    <input type="date" name="date_applied">
+                </label>
+
+                <label class="full-width">
+                    Notes
+                    <textarea name="notes" rows="3" placeholder="Recruiter, follow-up date, salary, etc."></textarea>
+                </label>
+
+                <button type="submit">Add Job</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Applications</h2>
+
+            {% if jobs %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Position</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for job in jobs %}
+                        <tr>
+                            <td>{{ job["company"] }}</td>
+                            <td>{{ job["position"] }}</td>
+                            <td>{{ job["date_applied"] or "-" }}</td>
+
+                            <td>
+                                <form action="{{ url_for('update_job', job_id=job['id']) }}" method="POST">
+                                    <select name="status" onchange="this.form.submit()">
+                                        {% for option in ["Applied", "Interview", "Offer", "Rejected"] %}
+                                        <option value="{{ option }}"
+                                            {% if job["status"] == option %}selected{% endif %}>
+                                            {{ option }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+
+                            <td>{{ job["notes"] or "-" }}</td>
+
+                            <td>
+                                <form action="{{ url_for('delete_job', job_id=job['id']) }}" method="POST">
+                                    <button class="delete-button" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p>No applications yet. Add your first one above.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
