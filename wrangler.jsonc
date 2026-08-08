@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "job-tracker-db",
-      "database_id": "PASTE_YOUR_DATABASE_ID_HERE"
+      "database_id": "c75308ce-3cc9-45ee-b622-9ddb449d7ac3"
     }
   ]
 }
