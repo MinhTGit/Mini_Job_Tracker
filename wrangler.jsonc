@@ -1,11 +1,8 @@
 {
   "name": "python-job-tracker",
   "main": "src/entry.py",
-  "compatibility_date": "2026-08-08",
-  "compatibility_flags": [
-    "python_workers",
-    "nodejs_compat"
-  ],
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": ["python_workers"],
 
   "assets": {
     "directory": "./public",
