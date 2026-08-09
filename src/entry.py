@@ -41,17 +41,26 @@ async def health():
 
 @app.get("/api/jobs")
 async def get_jobs(request: Request):
-    db = get_db(request)
+    try:
+        db = get_db(request)
 
-    result = await db.prepare(
-        """
-        SELECT id, company, position, status, date_applied, notes, created_at
-        FROM jobs
-        ORDER BY id DESC
-        """
-    ).run()
+        result = await db.prepare(
+            """
+            SELECT id, company, position, status, date_applied, notes, created_at
+            FROM jobs
+            ORDER BY id DESC
+            """
+        ).run()
 
-    return {"jobs": result.results.to_py()}
+        return {
+            "jobs": result.results.to_py()
+        }
+
+    except Exception as e:
+        return {
+            "error": str(e),
+            "type": type(e).__name__
+        }
 
 
 @app.post("/api/jobs", status_code=201)
