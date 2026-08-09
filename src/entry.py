@@ -41,26 +41,17 @@ async def health():
 
 @app.get("/api/jobs")
 async def get_jobs(request: Request):
-    try:
-        db = get_db(request)
+    db = get_db(request)
 
-        result = await db.prepare(
-            """
-            SELECT id, company, position, status, date_applied, notes, created_at
-            FROM jobs
-            ORDER BY id DESC
-            """
-        ).run()
+    result = await db.prepare(
+        """
+        SELECT id, company, position, status, date_applied, notes, created_at
+        FROM jobs
+        ORDER BY id DESC
+        """
+    ).run()
 
-        return {
-            "jobs": result.results.to_py()
-        }
-
-    except Exception as e:
-        return {
-            "error": str(e),
-            "type": type(e).__name__
-        }
+    return {"jobs": result.results}
 
 
 @app.post("/api/jobs", status_code=201)
@@ -98,7 +89,7 @@ async def create_job(job: JobCreate, request: Request):
         notes
     ).run()
 
-    meta = result.meta.to_py()
+    meta = result.meta
 
     return {
         "message": "Job application added.",
@@ -126,7 +117,7 @@ async def update_job_status(
         "UPDATE jobs SET status = ?1 WHERE id = ?2"
     ).bind(status, job_id).run()
 
-    meta = result.meta.to_py()
+    meta = result.meta
 
     if meta.get("changes", 0) == 0:
         raise HTTPException(
@@ -145,7 +136,7 @@ async def delete_job(job_id: int, request: Request):
         "DELETE FROM jobs WHERE id = ?1"
     ).bind(job_id).run()
 
-    meta = result.meta.to_py()
+    meta = result.meta
 
     if meta.get("changes", 0) == 0:
         raise HTTPException(
